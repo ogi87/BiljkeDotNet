@@ -1,0 +1,122 @@
+@MinimalApi_HostAddress = https://localhost:7288
+
+### 1. Prikaz svih biljaka
+GET {{MinimalApi_HostAddress}}/biljke
+
+### 2. Pretraga sa jednim kriterijumom (naziv)
+GET {{MinimalApi_HostAddress}}/biljke?naziv=Mon
+
+### 3. Pretraga sa jednim kriterijumom (vrsta)
+GET {{MinimalApi_HostAddress}}/biljke?vrsta=Sukulent
+
+### 4. Pretraga sa vise kriterijuma (naziv i vrsta)
+GET {{MinimalApi_HostAddress}}/biljke?naziv=Bos&vrsta=Zacinska
+
+### 5. Detalji postojece biljke sa zalivanjima (200 OK)
+GET {{MinimalApi_HostAddress}}/biljke/1
+
+### 6. Detalji nepostojece biljke (404 Not Found)
+GET {{MinimalApi_HostAddress}}/biljke/9999
+
+### 7. Uspesno dodavanje nove biljke (201 Created)
+POST {{MinimalApi_HostAddress}}/biljke
+Content-Type: application/json
+
+{
+  "naziv": "Aloe Vera",
+  "vrsta": "Sukulent",
+  "lokacija": "Radna soba",
+  "intervalZalivanjaDana": 10
+}
+
+### 8. Pokusaj dodavanja duplikata biljke (400 Problem Details)
+POST {{MinimalApi_HostAddress}}/biljke
+Content-Type: application/json
+
+{
+  "naziv": "Aloe Vera",
+  "vrsta": "Sukulent",
+  "lokacija": "Dnevna soba",
+  "intervalZalivanjaDana": 14
+}
+
+### 9. Pokusaj dodavanja nevalidne biljke - interval <= 0 (400 Problem Details)
+POST {{MinimalApi_HostAddress}}/biljke
+Content-Type: application/json
+
+{
+  "naziv": "Paprat",
+  "vrsta": "Sobna",
+  "lokacija": "Kupatilo",
+  "intervalZalivanjaDana": 0
+}
+
+### 10. Biljke koje treba zaliti danas (200 OK - Kaktus, Monstera, Bosiljak)
+GET {{MinimalApi_HostAddress}}/biljke/za-zalivanje
+
+### 11. Uspesno zalivanje vise biljaka odjednom (201 Created)
+POST {{MinimalApi_HostAddress}}/zalivanja
+Content-Type: application/json
+
+[
+  {
+    "biljkaId": 1,
+    "datumVreme": "2026-12-27T10:00:00",
+    "kolicinaMl": 450
+  },
+  {
+    "biljkaId": 4,
+    "datumVreme": "2026-12-27T10:05:00",
+    "kolicinaMl": 100
+  }
+]
+
+### 12. Neuspesno zalivanje - duplikat biljke u zahtevu (400 Problem Details)
+POST {{MinimalApi_HostAddress}}/zalivanja
+Content-Type: application/json
+
+[
+  {
+    "biljkaId": 3,
+    "datumVreme": "2026-12-27T11:00:00",
+    "kolicinaMl": 150
+  },
+  {
+    "biljkaId": 3,
+    "datumVreme": "2026-12-27T12:00:00",
+    "kolicinaMl": 100
+  }
+]
+
+### 13. Neuspesno zalivanje - losa kolicina i buduce vreme (400 Problem Details)
+POST {{MinimalApi_HostAddress}}/zalivanja
+Content-Type: application/json
+
+[
+  {
+    "biljkaId": 3,
+    "datumVreme": "2028-01-01T12:00:00",
+    "kolicinaMl": 0
+  }
+]
+
+### 14. Neuspesno zalivanje - nepostojeca biljka (404 Problem Details)
+POST {{MinimalApi_HostAddress}}/zalivanja
+Content-Type: application/json
+
+[
+  {
+    "biljkaId": 9999,
+    "datumVreme": "2026-12-27T11:00:00",
+    "kolicinaMl": 200
+  }
+]
+
+### 15. Ponovna provera biljaka za zalivanje posle #11 (ostaje Bosiljak)
+GET {{MinimalApi_HostAddress}}/biljke/za-zalivanje
+
+### 16. Brisanje postojece biljke - kaskadno brise i zalivanja (204 No Content)
+DELETE {{MinimalApi_HostAddress}}/biljke/1
+
+### 17. Pokusaj brisanja nepostojece / vec obrisane biljke (404 Not Found)
+DELETE {{MinimalApi_HostAddress}}/biljke/1
